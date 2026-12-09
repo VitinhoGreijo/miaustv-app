@@ -26,6 +26,12 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Preparar logotipo da mIAus TV
+        run: |
+          mkdir -p app/src/main/res/drawable
+          curl -fsSL "https://miaustv2.geraai.online/img/icon-512.png" -o app/src/main/res/drawable/ic_miaus_logo.png \
+            || curl -fsSL "https://miaustv2.geraai.online/img/logo.webp" -o app/src/main/res/drawable/ic_miaus_logo.webp
+
       - name: Compilar APK
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin:$ANDROID_HOME/platform-tools:$PATH"
@@ -33,10 +39,11 @@ jobs:
             yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           fi
           gradle assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/mIAus-TV.apk"
 
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
           name: miaustv-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/mIAus-TV.apk
           
