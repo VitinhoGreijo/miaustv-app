@@ -29,8 +29,9 @@ jobs:
       - name: Preparar logotipo da mIAus TV
         run: |
           mkdir -p app/src/main/res/drawable
-          curl -fsSL "https://miaustv2.geraai.online/img/icon-512.png" -o app/src/main/res/drawable/ic_miaus_logo.png \
-            || curl -fsSL "https://miaustv2.geraai.online/img/logo.webp" -o app/src/main/res/drawable/ic_miaus_logo.webp
+          curl -fsSLk "https://miaustv2.geraai.online/img/icon-512.png" -o app/src/main/res/drawable/ic_miaus_logo.png \
+            || curl -fsSLk "https://miaustv2.geraai.online/img/logo.webp" -o app/src/main/res/drawable/ic_miaus_logo.webp \
+            || cp app/src/main/res/values/themes.xml app/src/main/res/drawable/ic_miaus_logo.xml
 
       - name: Compilar APK
         run: |
