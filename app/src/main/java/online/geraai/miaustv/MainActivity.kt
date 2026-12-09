@@ -3,19 +3,24 @@ package online.geraai.miaustv
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.graphics.Color
+import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
@@ -31,13 +36,27 @@ class MainActivity : AppCompatActivity() {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        val container = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#080a18"))
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#080a18"))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
             isFocusable = true
             isFocusableInTouchMode = true
             requestFocus()
         }
-        setContentView(webView)
+
+        container.addView(webView)
+        setContentView(container)
         ativarTelaCheia()
 
         val cookieManager = CookieManager.getInstance()
@@ -68,6 +87,33 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest?
             ): Boolean {
                 return false
+            }
+
+            @SuppressLint("WebViewClientOnReceivedSslError")
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                handler?.proceed()
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    val htmlErro = """
+                        <html><body style="background:#080a18;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center;padding:20px;">
+                        <h2 style="color:#ff8a00;">Falha ao conectar ao mIAus TV</h2>
+                        <p>Verifique sua internet e tente novamente.</p>
+                        <button onclick="location.href='$appUrl'" style="margin-top:16px;padding:12px 24px;border:0;border-radius:10px;background:#ff8a00;color:#000;font-weight:bold;font-size:16px;">Tentar de novo</button>
+                        </body></html>
+                    """.trimIndent()
+                    view?.loadDataWithBaseURL(null, htmlErro, "text/html", "UTF-8", null)
+                }
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
