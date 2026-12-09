@@ -27,7 +27,7 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private val appUrl = "https://miaustv2.geraai.online/"
+    private val appUrl = "https://miaustv.live/"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
