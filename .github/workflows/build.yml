@@ -15,6 +15,9 @@ jobs:
       - name: Baixar codigo
         uses: actions/checkout@v4
 
+      - name: Aplicar atualizacao
+        run: unzip -o miaustv-app-exoplayer.zip
+
       - name: Configurar Java 17
         uses: actions/setup-java@v5
         with:
@@ -47,4 +50,3 @@ jobs:
         with:
           name: miaustv-apk
           path: app/build/outputs/apk/debug/mIAus-TV.apk
-          
